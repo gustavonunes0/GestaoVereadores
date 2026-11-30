@@ -263,11 +263,11 @@ export function CoautorSection({ materiaId, readOnly = false }: CoautorSectionPr
             ) : coautoresFiltrados.length === 0 ? (
                 <p className="text-color-secondary text-sm m-0">Nenhum coautor adicionado.</p>
             ) : (
-                <ul className="list-none p-0 m-0 flex flex-column gap-2">
+                <ul className="list-none p-0 m-0 flex flex-column gap-2 materia-form-coautor-list" style={{ padding: 0 }}>
                     {coautoresFiltrados.map((c) => (
                         <li
                             key={c.id}
-                            className="flex align-items-center justify-content-between gap-2 p-2 border-round border-1 surface-border"
+                            className="flex align-items-center justify-content-between gap-2 p-2 border-round"
                         >
                             <div className="flex align-items-center gap-2">
                                 <span className="text-sm font-medium">{getNomeCoautor(c)}</span>

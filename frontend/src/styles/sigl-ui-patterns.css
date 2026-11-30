@@ -1327,6 +1327,15 @@ textarea:not(:disabled):focus {
     margin-top: 10px;
 }
 
+.materia-form-coautor-list {
+    max-height: 11.5rem; /* ~5 linhas */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0.5px solid var(--card-border, var(--color-border-tertiary, #e5e7eb));
+    border-radius: var(--layout-radius-md, 8px);
+    background: var(--card-bg, #fff);
+}
+
 .materia-form-coautor-row {
     display: flex;
     align-items: center;

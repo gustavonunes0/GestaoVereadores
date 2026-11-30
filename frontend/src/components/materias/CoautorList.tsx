@@ -110,7 +110,7 @@ export function CoautorList({ value, onChange, disabled = false }: Props) {
             {visiveis.length === 0 && pendentes.length === 0 ? (
                 <p className="materia-form-coautor-empty m-0">Nenhum coautor adicionado.</p>
             ) : (
-                <div>
+                <div className="materia-form-coautor-list" role="list">
                     {visiveis.map((item) => {
                         const sel = item.selecionado;
                         const nome = resolveAutorDisplayNome(sel);
@@ -119,7 +119,11 @@ export function CoautorList({ value, onChange, disabled = false }: Props) {
                                 ? sel.tenantPartnerNome
                                 : null;
                         return (
-                            <div key={item.localId} className="materia-form-coautor-row">
+                            <div
+                                key={item.localId}
+                                className="materia-form-coautor-row"
+                                role="listitem"
+                            >
                                 <i className={`pi ${autorTipoIcon(sel.tipo)}`} aria-hidden />
                                 <span className="materia-form-coautor-nome">
                                     {nome}

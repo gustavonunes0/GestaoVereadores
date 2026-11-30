@@ -64,7 +64,20 @@ export function Dropdown({
 
     const [open, setOpen] = useState(false);
     const [filterText, setFilterText] = useState('');
-    const [panelPos, setPanelPos] = useState({ top: 0, left: 0, width: 0 });
+    const [panelPos, setPanelPos] = useState<{
+        top?: number;
+        bottom?: number;
+        left: number;
+        width: number;
+        maxHeight: number;
+        placement: 'top' | 'bottom';
+    }>({
+        top: 0,
+        left: 0,
+        width: 0,
+        maxHeight: 224,
+        placement: 'bottom',
+    });
     const [panelZ, setPanelZ] = useState(1200);
 
     const isDisabled = disabled || loading;
@@ -82,11 +95,41 @@ export function Dropdown({
         const el = triggerRef.current;
         if (!el) return;
         const rect = el.getBoundingClientRect();
-        setPanelPos({
-            top: rect.bottom + 4,
-            left: rect.left,
-            width: rect.width,
-        });
+        const gap = 4;
+        const viewportPad = 8;
+        const filterChrome = filter ? 48 : 0;
+        const preferredList = 224; // ~max-h-56
+        const minList = 120;
+
+        const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - gap - viewportPad);
+        const spaceAbove = Math.max(0, rect.top - gap - viewportPad);
+        const placeTop =
+            spaceBelow < minList + filterChrome && spaceAbove > spaceBelow;
+
+        const available = placeTop ? spaceAbove : spaceBelow;
+        const listMax = Math.max(
+            minList,
+            Math.min(preferredList, available - filterChrome),
+        );
+        const panelMaxHeight = listMax + filterChrome;
+
+        setPanelPos(
+            placeTop
+                ? {
+                      bottom: window.innerHeight - rect.top + gap,
+                      left: rect.left,
+                      width: rect.width,
+                      maxHeight: panelMaxHeight,
+                      placement: 'top',
+                  }
+                : {
+                      top: rect.bottom + gap,
+                      left: rect.left,
+                      width: rect.width,
+                      maxHeight: panelMaxHeight,
+                      placement: 'bottom',
+                  },
+        );
 
         // O painel é portado para o body, então precisa ficar acima do overlay
         // ancestral mais alto (ex.: Dialog do PrimeReact usa autoZIndex que
@@ -102,8 +145,12 @@ export function Dropdown({
     };
 
     useLayoutEffect(() => {
-        if (open) updatePanelPos();
-    }, [open]);
+        if (!open) return;
+        updatePanelPos();
+        // Remede após pintar (altura real do filtro/lista pode mudar).
+        const id = requestAnimationFrame(() => updatePanelPos());
+        return () => cancelAnimationFrame(id);
+    }, [open, filter, filteredOptions.length]);
 
     useEffect(() => {
         if (!open) {
@@ -172,21 +219,29 @@ export function Dropdown({
         .filter(Boolean)
         .join(' ');
 
+    const listMaxHeight = Math.max(
+        80,
+        panelPos.maxHeight - (filter ? 48 : 0),
+    );
+
     const panel =
         open && typeof document !== 'undefined' ? (
             <div
                 ref={panelRef}
-                className="sigl-ui-dropdown-panel bg-white border border-[#eef0f3] rounded-[8px] shadow-[0_4px_16px_rgba(0,0,0,0.08)] overflow-hidden"
+                className="sigl-ui-dropdown-panel bg-white border border-[#eef0f3] rounded-[8px] shadow-[0_4px_16px_rgba(0,0,0,0.08)] overflow-hidden flex flex-col"
+                data-placement={panelPos.placement}
                 style={{
                     position: 'fixed',
                     top: panelPos.top,
+                    bottom: panelPos.bottom,
                     left: panelPos.left,
                     width: panelPos.width,
+                    maxHeight: panelPos.maxHeight,
                     zIndex: panelZ,
                 }}
             >
                 {filter ? (
-                    <div className="p-2 border-b border-[#eef0f3]">
+                    <div className="p-2 border-b border-[#eef0f3] shrink-0">
                         <input
                             ref={filterRef}
                             type="text"
@@ -198,7 +253,12 @@ export function Dropdown({
                     </div>
                 ) : null}
 
-                <ul id={listboxId} role="listbox" className="max-h-56 overflow-y-auto py-1">
+                <ul
+                    id={listboxId}
+                    role="listbox"
+                    className="overflow-y-auto py-1 min-h-0"
+                    style={{ maxHeight: listMaxHeight }}
+                >
                     {filteredOptions.length > 0 ? (
                         filteredOptions.map((option) => {
                             const isSelected = option.value === value;
