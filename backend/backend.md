@@ -89,7 +89,7 @@ Registrados em `app.module.ts`:
 | `TenantGuard` | Injeta `tenantId` do token; bloqueia cross-tenant |
 | `RolesGuard` | Roles globais do sistema |
 | `TenantRolesGuard` | `@TenantRoles(...)` por rota (STAFF, ADMIN, etc.) |
-| `ThrottlerGuard` | Rate limit (ex.: login 5/min) |
+| `ThrottlerGuard` | Rate limit (ex.: login 20/min por IP+CPF) |
 
 Guards adicionais por contexto:
 

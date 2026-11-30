@@ -41,7 +41,8 @@ export class AuthController {
     ) {}
 
     @Public()
-    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    // Câmara atrás de NAT: chave por IP+CPF (UserThrottlerGuard). 20/min por conta.
+    @Throttle({ default: { limit: 20, ttl: 60_000 } })
     @Post('login')
     async login(
         @Body() dto: LoginDto,
@@ -63,7 +64,7 @@ export class AuthController {
     }
 
     @Public()
-    @Throttle({ default: { limit: 5, ttl: 60_000 } })
+    @Throttle({ default: { limit: 20, ttl: 60_000 } })
     @Post('login-camara')
     async loginCamaraEndpoint(
         @Body() dto: LoginCamaraDto,
