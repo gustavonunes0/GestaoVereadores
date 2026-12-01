@@ -13,6 +13,14 @@ export type MateriaPdfBranding = {
     cnpj: string;
 };
 
+/** Margens do PDF quando header/footer Puppeteer estão ativos (repetem em toda página). */
+export const MATERIA_PDF_MARGENS = {
+    top: '30mm',
+    bottom: '28mm',
+    left: '16mm',
+    right: '16mm',
+} as const;
+
 const ASSET_CANDIDATES = [
     join(__dirname, '../assets'),
     join(process.cwd(), 'src/common/pdf/assets'),
@@ -112,85 +120,30 @@ export function resolveMateriaPdfBranding(input: {
     };
 }
 
-/** CSS do chrome institucional (barra no topo / ornamentos na base, sem margem). */
-export function buildMateriaPdfChromeStyles(): string {
-    return `
-  .doc-cabecalho {
-    flex: 0 0 auto;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: #fff;
-  }
-  .doc-cabecalho .barra-topo {
-    display: block;
-    width: 100%;
-    height: 11px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .doc-cabecalho .barra-topo-css {
-    height: 11px;
-    width: 100%;
-    background: linear-gradient(90deg,#0b3d91 0%,#0b3d91 38%,#2f6fd6 38%,#2f6fd6 72%,#7eb6ff 72%,#7eb6ff 100%);
-  }
-  .doc-cabecalho .logo-wrap {
-    text-align: center;
-    padding: 8px 18mm 4px;
-  }
-  .doc-cabecalho .logo-wrap img {
-    width: 70%;
-    max-width: 440px;
-    height: auto;
-    max-height: 68px;
-    object-fit: contain;
-    display: inline-block;
-  }
-
-  .doc-rodape {
-    flex: 0 0 auto;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    background: #fff;
-    text-align: center;
-    margin-top: auto;
-  }
-  .doc-rodape .contato {
-    color: #2a6bb5;
-    font-size: 13.5px;
-    line-height: 1.35;
-    padding: 8px 16mm 4px;
-  }
-  .doc-rodape .contato div { margin: 0; }
-  .doc-rodape .ornamento {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 34px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    object-fit: contain;
-    object-position: center bottom;
-  }
-`;
-}
-
-/** HTML fixo do cabeçalho — barra colada no topo da folha. */
-export function buildMateriaPdfCabecalhoHtml(branding: MateriaPdfBranding): string {
+/**
+ * Header Puppeteer — repetido em todas as páginas.
+ * Estilos precisam ser inline (limitação do Chromium headerTemplate).
+ */
+export function buildMateriaPdfPuppeteerHeader(
+    branding: MateriaPdfBranding,
+): string {
     const barra = branding.topoDataUrl
-        ? `<img class="barra-topo" src="${branding.topoDataUrl}" alt="" />`
-        : `<div class="barra-topo-css"></div>`;
+        ? `<img src="${branding.topoDataUrl}" style="display:block;width:100%;height:11px;margin:0;padding:0;border:0;" />`
+        : `<div style="height:11px;width:100%;background:linear-gradient(90deg,#0b3d91 0%,#0b3d91 38%,#2f6fd6 38%,#2f6fd6 72%,#7eb6ff 72%,#7eb6ff 100%);"></div>`;
+
     const logo = branding.logoDataUrl
-        ? `<div class="logo-wrap"><img src="${branding.logoDataUrl}" alt="Câmara" /></div>`
+        ? `<div style="text-align:center;padding:6px 16mm 2px;"><img src="${branding.logoDataUrl}" style="width:70%;max-width:420px;max-height:62px;height:auto;object-fit:contain;" /></div>`
         : '';
-    return `<div class="doc-cabecalho">${barra}${logo}</div>`;
+
+    return `<div style="width:100%;margin:0;padding:0;font-size:10px;background:#fff;">${barra}${logo}</div>`;
 }
 
-/** HTML fixo do rodapé — ornamentos colados na base da folha. */
-export function buildMateriaPdfRodapeHtml(branding: MateriaPdfBranding): string {
+/**
+ * Footer Puppeteer — repetido em todas as páginas.
+ */
+export function buildMateriaPdfPuppeteerFooter(
+    branding: MateriaPdfBranding,
+): string {
     const linhas = [
         branding.endereco,
         [branding.telefone, branding.email].filter(Boolean).join(' / '),
@@ -199,14 +152,33 @@ export function buildMateriaPdfRodapeHtml(branding: MateriaPdfBranding): string 
 
     const contato =
         linhas.length > 0
-            ? `<div class="contato">${linhas.map((l) => `<div>${l}</div>`).join('')}</div>`
+            ? `<div style="color:#2a6bb5;font-size:10px;line-height:1.35;padding:4px 16mm 2px;text-align:center;">${linhas
+                  .map((l) => `<div style="margin:0;">${l}</div>`)
+                  .join('')}</div>`
             : '';
 
     const ornamentoSrc =
         branding.iconsDataUrl || branding.rodapeDataUrl || null;
     const ornamento = ornamentoSrc
-        ? `<img class="ornamento" src="${ornamentoSrc}" alt="" />`
+        ? `<img src="${ornamentoSrc}" style="display:block;width:100%;max-height:28px;height:auto;margin:0;padding:0;border:0;object-fit:contain;object-position:center bottom;" />`
         : '';
 
-    return `<div class="doc-rodape">${contato}${ornamento}</div>`;
+    return `<div style="width:100%;margin:0;padding:0;font-size:10px;background:#fff;text-align:center;">${contato}${ornamento}</div>`;
+}
+
+/** @deprecated Prefer buildMateriaPdfPuppeteerHeader — chrome agora é via Puppeteer. */
+export function buildMateriaPdfChromeStyles(): string {
+    return '';
+}
+
+/** @deprecated Prefer buildMateriaPdfPuppeteerHeader */
+export function buildMateriaPdfCabecalhoHtml(
+    branding: MateriaPdfBranding,
+): string {
+    return buildMateriaPdfPuppeteerHeader(branding);
+}
+
+/** @deprecated Prefer buildMateriaPdfPuppeteerFooter */
+export function buildMateriaPdfRodapeHtml(branding: MateriaPdfBranding): string {
+    return buildMateriaPdfPuppeteerFooter(branding);
 }

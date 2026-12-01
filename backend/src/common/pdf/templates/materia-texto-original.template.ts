@@ -5,12 +5,6 @@ import {
     stripFechoDoTexto,
     textToParagraphsHtml,
 } from './materia-texto-original.helpers';
-import {
-    buildMateriaPdfCabecalhoHtml,
-    buildMateriaPdfChromeStyles,
-    buildMateriaPdfRodapeHtml,
-    type MateriaPdfBranding,
-} from './materia-texto-original.branding';
 
 export type MateriaTextoOriginalPdfInput = {
     tenantNome: string;
@@ -42,11 +36,12 @@ export type MateriaTextoOriginalPdfInput = {
 /**
  * PDF de texto original da matéria — espelha os modelos da câmara em `.cursor/modelos`
  * (capa de processo + termo de abertura + proposição).
- * Cabeçalho/rodapé colados às bordas (barra no topo e ornamentos na base).
+ *
+ * Cabeçalho/rodapé institucionais NÃO vão no HTML do body: o use case passa
+ * templates Puppeteer (`displayHeaderFooter`) para repetirem em todas as páginas.
  */
 export function materiaTextoOriginalTemplate(
     dados: MateriaTextoOriginalPdfInput,
-    branding?: MateriaPdfBranding | null,
 ): string {
     const municipioUf = `${dados.municipio}/${dados.uf}`;
     const camaraCurta = `CÂMARA DE ${dados.municipio}`.toUpperCase();
@@ -95,15 +90,9 @@ ${textToParagraphsHtml(justificativaLimpa, 'par')}`
         .join('')}
   </div>`;
 
-    const chromeStyles = branding ? buildMateriaPdfChromeStyles() : '';
-    const cabecalho = branding ? buildMateriaPdfCabecalhoHtml(branding) : '';
-    const rodape = branding ? buildMateriaPdfRodapeHtml(branding) : '';
-
     const wrapPage = (inner: string, extraClass = '') => `
 <div class="page ${extraClass}">
-  ${cabecalho}
   <div class="page-body">${inner}</div>
-  ${rodape}
 </div>`;
 
     const bienioHtml = dados.bienio.trim()
@@ -210,20 +199,46 @@ ${textToParagraphsHtml(justificativaLimpa, 'par')}`
 
     const corpo = `
 <style>
-${chromeStyles}
   html, body { margin: 0; padding: 0; }
   .page {
     box-sizing: border-box;
-    min-height: 297mm;
-    display: flex;
-    flex-direction: column;
+    display: block;
     page-break-after: always;
     break-after: page;
   }
   .page:last-child { page-break-after: auto; break-after: auto; }
   .page-body {
-    flex: 1 1 auto;
-    padding: 10px 22mm 12px;
+    padding: 4px 0 8px;
+  }
+
+  /* Evita cortar caixas/títulos no meio da página; texto longo pode fluir. */
+  .campo,
+  .grid-2,
+  .autuacao,
+  .prop-cab,
+  .prop-titulo,
+  .destinatario,
+  .fecho,
+  .assinatura,
+  .assinaturas {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .campo.ementa,
+  .campo.ementa .box {
+    page-break-inside: auto;
+    break-inside: auto;
+  }
+  .par {
+    orphans: 3;
+    widows: 3;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .campo.ementa .par,
+  .page-body > .par {
+    page-break-inside: auto;
+    break-inside: auto;
   }
 
   .capa-titulo { text-align: center; margin: 2px 0 12px; }
@@ -256,7 +271,7 @@ ${chromeStyles}
     font-size: 16px;
     margin: 0;
     line-height: 1.4;
-    white-space: normal;
+    white-space: pre-line;
     overflow-wrap: anywhere;
   }
   .campo .valor.sub {
@@ -269,6 +284,7 @@ ${chromeStyles}
     text-indent: 0;
     font-size: 15.5px;
     margin: 2px 0;
+    white-space: pre-line;
   }
 
   .autuacao { margin-top: 16px; }
@@ -286,6 +302,7 @@ ${chromeStyles}
     margin: 8px 0;
     line-height: 1.45;
     font-size: 16px;
+    white-space: pre-line;
   }
   .local-centro {
     text-align: center;
@@ -301,7 +318,7 @@ ${chromeStyles}
     margin-top: 20px;
   }
   .assinaturas .assinatura { flex: 1 1 220px; margin-top: 8px; }
-  .assinatura { margin-top: 28px; text-align: center; page-break-inside: avoid; }
+  .assinatura { margin-top: 28px; text-align: center; }
   .assinatura .nome {
     font-weight: 700;
     margin-top: 22px;
@@ -354,6 +371,8 @@ ${chromeStyles}
     letter-spacing: 0.06em;
     border: none;
     padding: 0;
+    page-break-after: avoid;
+    break-after: avoid;
   }
 
   .fecho { margin-top: 18px; }

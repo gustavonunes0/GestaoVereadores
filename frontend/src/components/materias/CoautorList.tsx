@@ -144,7 +144,8 @@ export function CoautorList({ value, onChange, disabled = false }: Props) {
                                         text
                                         rounded
                                         severity="secondary"
-                                        className="w-2rem h-2rem"
+                                        className="flex-shrink-0"
+                                        style={{ width: '1.75rem', height: '1.75rem' }}
                                         aria-label="Remover coautor"
                                         onClick={() => remover(item.localId)}
                                     />

@@ -16,6 +16,9 @@ import {
     verboPorSigla,
 } from '../../../../common/pdf/templates/materia-texto-original.helpers';
 import {
+    MATERIA_PDF_MARGENS,
+    buildMateriaPdfPuppeteerFooter,
+    buildMateriaPdfPuppeteerHeader,
     resolveMateriaPdfBranding,
 } from '../../../../common/pdf/templates/materia-texto-original.branding';
 import { PrismaService } from '../../../../prisma/prisma.service';
@@ -441,11 +444,13 @@ export class GenerateMateriaTextoOriginalPdfUseCase {
             secretariaCargo: 'Secretária Legislativa',
         };
 
-        const html = materiaTextoOriginalTemplate(payload, branding);
+        // Header/footer via Puppeteer (displayHeaderFooter) — repetem em TODAS
+        // as páginas físicas; o body fica nas margens e não invade o chrome.
+        const html = materiaTextoOriginalTemplate(payload);
         const pdf = await this.pdfGenerator.gerarDeHtml(html, {
-            // Cabeçalho/rodapé no HTML (position:fixed) — zero margem top/bottom
-            // para a barra azul e os ornamentos colarem nas bordas da folha.
-            margem: { top: '0mm', bottom: '0mm', left: '0mm', right: '0mm' },
+            cabecalhoHtml: buildMateriaPdfPuppeteerHeader(branding),
+            rodapeHtml: buildMateriaPdfPuppeteerFooter(branding),
+            margem: { ...MATERIA_PDF_MARGENS },
         });
 
         const uploadDir = join(process.cwd(), 'uploads', 'materias', tenantId);

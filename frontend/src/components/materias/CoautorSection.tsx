@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from 'primereact/button';
 import { Dialog } from 'primereact/dialog';
-import { Tag } from 'primereact/tag';
 import { AutoComplete } from 'primereact/autocomplete';
 import { Dropdown as PrDropdown } from 'primereact/dropdown';
 import { materiasApi, type MatterTenantPartnerOption } from '../../api/legislative/materias.api';
@@ -263,26 +262,24 @@ export function CoautorSection({ materiaId, readOnly = false }: CoautorSectionPr
             ) : coautoresFiltrados.length === 0 ? (
                 <p className="text-color-secondary text-sm m-0">Nenhum coautor adicionado.</p>
             ) : (
-                <ul className="list-none p-0 m-0 flex flex-column gap-2 materia-form-coautor-list" style={{ padding: 0 }}>
+                <ul className="list-none p-0 m-0 materia-form-coautor-list">
                     {coautoresFiltrados.map((c) => (
                         <li
                             key={c.id}
-                            className="flex align-items-center justify-content-between gap-2 p-2 border-round"
+                            className="materia-form-coautor-row"
                         >
-                            <div className="flex align-items-center gap-2">
-                                <span className="text-sm font-medium">{getNomeCoautor(c)}</span>
-                                <Tag
-                                    value={c.tipoCoautor === 'PARLAMENTAR' ? 'Parlamentar' : 'Inst. Parceira'}
-                                    severity={c.tipoCoautor === 'PARLAMENTAR' ? 'info' : 'secondary'}
-                                />
-                            </div>
+                            <span className="materia-form-coautor-nome">{getNomeCoautor(c)}</span>
+                            <span className="materia-form-tipo-tag">
+                                {c.tipoCoautor === 'PARLAMENTAR' ? 'Parlamentar' : 'Inst. Parceira'}
+                            </span>
                             {!readOnly && (
                                 <Button
                                     icon="pi pi-times"
-                                    rounded
                                     text
-                                    size="small"
-                                    severity="danger"
+                                    rounded
+                                    severity="secondary"
+                                    className="flex-shrink-0"
+                                    style={{ width: '1.75rem', height: '1.75rem' }}
                                     aria-label="Remover coautor"
                                     onClick={() => void handleRemover(c.id)}
                                 />

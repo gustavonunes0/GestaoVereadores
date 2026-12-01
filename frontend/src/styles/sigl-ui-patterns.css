@@ -1328,9 +1328,13 @@ textarea:not(:disabled):focus {
 }
 
 .materia-form-coautor-list {
-    max-height: 11.5rem; /* ~5 linhas */
+    /* Exibe no máximo 3 linhas; a partir do 4º aparece scroll lateral. */
+    --coautor-row-h: 2.375rem;
+    max-height: calc(var(--coautor-row-h) * 3);
+    overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-gutter: stable;
     border: 0.5px solid var(--card-border, var(--color-border-tertiary, #e5e7eb));
     border-radius: var(--layout-radius-md, 8px);
     background: var(--card-bg, #fff);
@@ -1340,8 +1344,11 @@ textarea:not(:disabled):focus {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 7px 10px;
+    height: var(--coautor-row-h, 2.375rem);
+    box-sizing: border-box;
+    padding: 0 10px;
     border-bottom: 0.5px solid var(--card-border, var(--color-border-tertiary, #e5e7eb));
+    flex-shrink: 0;
 }
 
 .materia-form-coautor-row:last-child {
