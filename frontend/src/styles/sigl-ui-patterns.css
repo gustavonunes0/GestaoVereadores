@@ -4493,14 +4493,128 @@ body.transmissao-fs-active {
 }
 
 /* ——— Detalhe de matéria (Ver) ——— */
-.materia-ver-dialog .p-dialog-content {
+.materia-ver-dialog.p-dialog,
+.materia-ver-dialog .p-dialog-content,
+.lex-dialog.materia-ver-dialog {
+    max-width: 100%;
+}
+
+.materia-ver-dialog .p-dialog-content,
+.materia-ver-dialog .lex-dialog-form-body {
     padding-top: 0.25rem;
+    overflow-x: hidden;
+    min-width: 0;
 }
 
 .materia-detail {
     display: flex;
     flex-direction: column;
-    gap: var(--layout-gap-lg);
+    gap: var(--layout-gap-md);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.materia-ver-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.materia-ver-header__title {
+    margin: 0;
+    font-size: clamp(0.95rem, 2.5vw, 1.125rem);
+    font-weight: 600;
+    line-height: 1.35;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.materia-ver-autor-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Muitos coautores: quebra em linhas + scroll vertical (sem scroll lateral). */
+.materia-ver-autor-list--scroll {
+    max-height: 9.5rem; /* ~3 linhas de chips */
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 0.125rem;
+}
+
+.materia-ver-autor-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.35rem 0.625rem;
+    border: 1px solid var(--bg-border, #e5e7eb);
+    border-radius: 999px;
+    background: var(--bg-subtle, #f5f6f8);
+    box-sizing: border-box;
+}
+
+.materia-ver-autor-chip .pi {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--text-500, #64748b);
+}
+
+.materia-ver-autor-chip__nome {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-800, #1e293b);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 14rem;
+}
+
+.materia-ver-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.materia-ver-coautores {
+    min-width: 0;
+}
+
+@media (max-width: 640px) {
+    .materia-ver-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .materia-ver-autor-chip {
+        max-width: 100%;
+    }
+
+    .materia-ver-autor-chip__nome {
+        max-width: none;
+        white-space: normal;
+    }
+
+    .materia-detail-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .materia-ver-actions .p-button {
+        flex: 1 1 auto;
+    }
 }
 
 .materia-detail__hero {

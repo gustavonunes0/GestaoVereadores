@@ -27,11 +27,10 @@ interface Props {
 }
 
 function MetaItem({ label, value }: { label: string; value?: string | null }) {
-    if (!value) return null;
     return (
         <div className="materia-detail-meta__item">
-            <dt className="text-xs text-color-secondary">{label}</dt>
-            <dd className="font-medium m-0">{value}</dd>
+            <dt>{label}</dt>
+            <dd className="font-medium m-0">{value?.trim() ? value : '—'}</dd>
         </div>
     );
 }
@@ -48,10 +47,10 @@ function EmentaTruncavel({ texto }: { texto: string }) {
     }, [texto]);
 
     return (
-        <div>
+        <div className="materia-detail__ementa">
             <p
                 ref={ref}
-                className="m-0"
+                className="materia-detail__ementa-text"
                 style={{
                     display: '-webkit-box',
                     WebkitLineClamp: expandida ? undefined : 3,
@@ -83,7 +82,7 @@ function resolveAutorTipo(materia: Materia): TipoAutorMateria | 'parlamentar' | 
     return 'tenant_partner';
 }
 
-function AutorLinha({
+function AutorChip({
     nome,
     subtitulo,
     tipo,
@@ -93,15 +92,10 @@ function AutorLinha({
     tipo: TipoAutorMateria | 'parlamentar' | 'tenant_partner';
 }) {
     return (
-        <div className="flex align-items-center gap-2">
-            <i className={`pi ${autorTipoIcon(tipo)} text-color-secondary`} aria-hidden />
-            <div>
-                <span className="font-medium text-sm">{nome}</span>
-                {subtitulo ? (
-                    <span className="text-color-secondary text-xs block">{subtitulo}</span>
-                ) : null}
-            </div>
-        </div>
+        <li className="materia-ver-autor-chip" title={subtitulo ? `${nome} — ${subtitulo}` : nome}>
+            <i className={`pi ${autorTipoIcon(tipo)}`} aria-hidden />
+            <span className="materia-ver-autor-chip__nome">{nome}</span>
+        </li>
     );
 }
 
@@ -198,19 +192,19 @@ export function MateriaVerDialog({
             visible
             title={materia ? identificacaoCompleta : 'Detalhes da Matéria'}
             onClose={onClose}
-            width="min(92vw, 52rem)"
+            width="min(96vw, 40rem)"
             contentClassName="materia-ver-dialog"
         >
             {loading && <p className="text-color-secondary m-0">Carregando…</p>}
 
             {materia && !loading && (
                 <div className="materia-detail">
-                    <header className="flex align-items-center justify-content-between gap-2 mb-3">
-                        <h2 className="m-0 text-lg font-semibold">{identificacaoCompleta}</h2>
+                    <header className="materia-ver-header">
+                        <h2 className="materia-ver-header__title">{identificacaoCompleta}</h2>
                         <MateriaStatusBadge status={resolvedStatus} />
                     </header>
 
-                    <dl className="materia-detail-meta flex flex-column gap-2 mb-3">
+                    <dl className="materia-detail-meta">
                         <MetaItem
                             label="Data do protocolo"
                             value={formatDatePt(materia.dataProtocolo)}
@@ -218,32 +212,30 @@ export function MateriaVerDialog({
                         <MetaItem label="Protocolo" value={protocoloLabel} />
                     </dl>
 
-                    <Divider className="my-2" />
-
-                    <section aria-label="Ementa" className="mb-3">
+                    <section aria-label="Ementa">
                         <p className="section-label text-xs text-color-secondary mb-1">Ementa</p>
                         <EmentaTruncavel texto={materia.ementa} />
                     </section>
 
-                    <Divider className="my-2" />
-
                     {autorPrincipal && (
-                        <section aria-label="Autor" className="mb-3">
+                        <section aria-label="Autor">
                             <p className="section-label text-xs text-color-secondary mb-1">Autor</p>
-                            <AutorLinha
-                                nome={autorPrincipal.nome}
-                                subtitulo={autorPrincipal.subtitulo}
-                                tipo={autorTipo}
-                            />
+                            <ul className="materia-ver-autor-list">
+                                <AutorChip
+                                    nome={autorPrincipal.nome}
+                                    subtitulo={autorPrincipal.subtitulo}
+                                    tipo={autorTipo}
+                                />
+                            </ul>
                         </section>
                     )}
 
                     {coautores.length > 0 && (
-                        <section aria-label="Coautores" className="mb-3">
+                        <section aria-label="Coautores" className="materia-ver-coautores">
                             <p className="section-label text-xs text-color-secondary mb-1">
                                 Coautores ({coautores.length})
                             </p>
-                            <ul className="list-none p-0 m-0 flex flex-column gap-2">
+                            <ul className="materia-ver-autor-list materia-ver-autor-list--scroll">
                                 {coautores.map((c) => {
                                     const nome =
                                         c.parliamentarian?.parliamentaryName ??
@@ -253,18 +245,14 @@ export function MateriaVerDialog({
                                     const tipo = c.tenantPartner
                                         ? 'TENANT_PARTNER'
                                         : 'PARLAMENTAR';
-                                    return (
-                                        <li key={c.id}>
-                                            <AutorLinha nome={nome} tipo={tipo} />
-                                        </li>
-                                    );
+                                    return <AutorChip key={c.id} nome={nome} tipo={tipo} />;
                                 })}
                             </ul>
                         </section>
                     )}
 
                     {ultimaTramitacao && (
-                        <section className="mb-3">
+                        <section>
                             <p className="section-label text-xs text-color-secondary mb-1">
                                 Última tramitação
                             </p>
@@ -278,7 +266,7 @@ export function MateriaVerDialog({
                     )}
 
                     {tramitacao.length > 0 && (
-                        <section className="mb-3">
+                        <section>
                             <Button
                                 label={
                                     historicoExpandido
@@ -300,9 +288,9 @@ export function MateriaVerDialog({
                         </section>
                     )}
 
-                    <Divider className="my-2" />
+                    <Divider className="my-1" />
 
-                    <div className="flex gap-2 flex-wrap align-items-center">
+                    <div className="materia-ver-actions">
                         {materia.textoOriginalUrl && (
                             <Button
                                 label="Baixar texto"
